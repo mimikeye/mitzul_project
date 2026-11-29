@@ -1,10 +1,28 @@
 import 'package:flutter/material.dart';
+
 import '../constants/app_colors.dart';
 import '../services/auth_service.dart';
+import '../widgets/common/app_header.dart';
+import '../widgets/common/bottom_navigation.dart';
+import '../widgets/home/home_body.dart';
 import 'login_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _currentIndex = 0;
+
+  final List<String> _titles = [
+    'Home',
+    '문장 수집',
+    '문장함',
+    '마이',
+  ];
 
   Future<void> _logout(BuildContext context) async {
     await AuthService().signOut();
@@ -20,39 +38,49 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildBody() {
+    switch (_currentIndex) {
+      case 0:
+        return const HomeBody();
+      case 1:
+        return const Center(child: Text('문장 수집 화면'));
+      case 2:
+        return const Center(child: Text('문장함 화면'));
+      case 3:
+        return const Center(child: Text('마이 화면'));
+      default:
+        return const HomeBody();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.ivory,
       body: SafeArea(
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Text(
-                '밑줄',
-                style: TextStyle(
-                  color: AppColors.text,
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                '로그인에 성공했습니다.',
-                style: TextStyle(
-                  color: AppColors.subText,
-                  fontSize: 16,
-                ),
-              ),
-              const SizedBox(height: 30),
-              ElevatedButton(
-                onPressed: () => _logout(context),
-                child: const Text('로그아웃'),
-              ),
-            ],
-          ),
+        child: Column(
+          children: [
+            AppHeader(
+              title: _titles[_currentIndex],
+              onProfileTap: () {
+                setState(() {
+                  _currentIndex = 3;
+                });
+              },
+            ),
+            Expanded(
+              child: _buildBody(),
+            ),
+          ],
         ),
+      ),
+      bottomNavigationBar: BottomNavigation(
+        currentIndex: _currentIndex,
+        onTap: (index) {
+          setState(() {
+            _currentIndex = index;
+          });
+        },
       ),
     );
   }
