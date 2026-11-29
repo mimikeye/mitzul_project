@@ -5,6 +5,8 @@ import '../services/auth_service.dart';
 import '../widgets/common/app_header.dart';
 import '../widgets/common/bottom_navigation.dart';
 import '../widgets/home/home_body.dart';
+import '../widgets/collect/collect_body.dart';
+import '../widgets/my/my_body.dart';
 import 'login_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -18,7 +20,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
 
   final List<String> _titles = [
-    'Home',
+    '오늘의 밑줄',
     '문장 수집',
     '문장함',
     '마이',
@@ -45,9 +47,9 @@ class _HomeScreenState extends State<HomeScreen> {
       case 1:
         return const Center(child: Text('문장 수집 화면'));
       case 2:
-        return const Center(child: Text('문장함 화면'));
+        return const CollectBody();
       case 3:
-        return const Center(child: Text('마이 화면'));
+        return MyBody(onLogout: () => _logout(context),);
       default:
         return const HomeBody();
     }
