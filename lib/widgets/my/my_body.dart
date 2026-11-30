@@ -18,7 +18,6 @@ class MyBody extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 24),
         child: Stack(
           children: [
-            // 초록 별 장식
             Positioned(
               right: -10,
               top: 330,
@@ -32,7 +31,6 @@ class MyBody extends StatelessWidget {
               ),
             ),
 
-            // 화면 콘텐츠 전체 위로 이동
             Transform.translate(
               offset: const Offset(0, -10),
               child: Column(
