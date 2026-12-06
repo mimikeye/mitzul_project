@@ -2,6 +2,9 @@
 import 'package:flutter/material.dart';
 import '../../constants/app_colors.dart';
 import 'phrase_card.dart';
+import 'dart:async';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../services/quote_service.dart';
 
 class CollectBody extends StatefulWidget {
   const CollectBody({super.key});
@@ -23,40 +26,11 @@ class _CollectBodyState extends State<CollectBody> {
     '시',
   ];
 
-  final List<Map<String, dynamic>> _quotes = [
-    {
-      'category': '소설',
-      'quote': '사람은 누구나 자신만의 이야기를 가지고 살아간다.',
-      'bookTitle': '어떤 책의 제목',
-      'author': '작가 이름',
-      'date': '2026.11.30',
-      'isBookmarked': false,
-    },
-    {
-      'category': '인문',
-      'quote': '우리는 생각하는 만큼 살아가는 것이 아니라, 살아가는 만큼 생각한다.',
-      'bookTitle': '어떤 책의 제목',
-      'author': '작가 이름',
-      'date': '2026.11.29',
-      'isBookmarked': true,
-    },
-    {
-      'category': '에세이',
-      'quote': '평범한 하루 속에서도 발견할 수 있는 작은 순간들이 삶을 채워준다.',
-      'bookTitle': '어떤 책의 제목',
-      'author': '작가 이름',
-      'date': '2026.11.28',
-      'isBookmarked': false,
-    },
-    {
-      'category': '소설',
-      'quote': '지나간 시간은 돌아오지 않지만, 그 시간의 의미는 언제든 다시 발견할 수 있다.',
-      'bookTitle': '어떤 책의 제목',
-      'author': '작가 이름',
-      'date': '2026.11.27',
-      'isBookmarked': false,
-    },
-  ];
+  final QuoteService _quoteService = QuoteService();
+
+  List<Map<String, dynamic>> _quotes = [];
+
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _quotesSubscription;
 
   List<Map<String, dynamic>> get _filteredQuotes {
     final searchText = _searchController.text.toLowerCase();
@@ -193,8 +167,41 @@ class _CollectBodyState extends State<CollectBody> {
   }
 
   @override
+  void initState() {
+    super.initState();
+
+    _quotesSubscription = _quoteService.getQuotesStream().listen((snapshot) {
+      setState(() {
+        _quotes = snapshot.docs.map((doc) {
+          final data = doc.data();
+          final createdAt = data['createdAt'];
+
+          DateTime? date;
+
+          if (createdAt is Timestamp) {
+            date = createdAt.toDate();
+          }
+
+          return {
+            'id': doc.id,
+            'category': data['category'] ?? '',
+            'quote': data['quote'] ?? '',
+            'bookTitle': data['bookTitle'] ?? '',
+            'author': data['author'] ?? '',
+            'date': date == null
+                ? ''
+                : '${date.year}.${date.month.toString().padLeft(2, '0')}.${date.day.toString().padLeft(2, '0')}',
+            'isBookmarked': data['isBookmarked'] ?? false,
+          };
+        }).toList();
+      });
+    });
+  }
+
+  @override
   void dispose() {
     _searchController.dispose();
+    _quotesSubscription?.cancel();
     super.dispose();
   }
 

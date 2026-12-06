@@ -1,9 +1,204 @@
 import 'package:flutter/material.dart';
 
 import '../../constants/app_colors.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 
-class CaptureBody extends StatelessWidget {
+import '../../services/quote_service.dart';
+import 'capture_edit_screen.dart';
+import 'dart:io';
+import 'package:flutter/services.dart';
+
+class CaptureBody extends StatefulWidget {
   const CaptureBody({super.key});
+
+  @override
+  State<CaptureBody> createState() => _CaptureBodyState();
+}
+
+class _CaptureBodyState extends State<CaptureBody> {
+  final ImagePicker _picker = ImagePicker();
+  static const MethodChannel _iosOcrChannel =
+    MethodChannel('mitzul/korean_ocr');
+  final TextRecognizer _textRecognizer = TextRecognizer(
+    script: TextRecognitionScript.korean,
+  );
+  final QuoteService _quoteService = QuoteService();
+
+  @override
+  void dispose() {
+    _textRecognizer.close();
+    super.dispose();
+  }
+
+    Future<void> _pickAndRecognize(ImageSource source) async {
+      try {
+        final XFile? image = await _picker.pickImage(source: source);
+        if (image == null) return;
+
+        String recognizedText;
+
+        if (Platform.isIOS) {
+          // iOS: 네이티브 Google ML Kit 한국어 OCR
+          recognizedText = await _iosOcrChannel.invokeMethod<String>(
+                'recognizeKoreanText',
+                {'imagePath': image.path},
+              ) ??
+              '';
+        } else {
+          // Android: 기존 Flutter Google ML Kit
+          final inputImage = InputImage.fromFilePath(image.path);
+          final result = await _textRecognizer.processImage(inputImage);
+          recognizedText = result.text;
+        }
+
+        if (!mounted) return;
+
+        if (recognizedText.trim().isEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('인식된 문장이 없습니다.')),
+          );
+          return;
+        }
+
+        // OCR 결과를 문장 수정 화면으로 전달
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => CaptureEditScreen(
+              recognizedText: recognizedText,
+            ),
+          ),
+        );
+
+      } catch (e) {
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('사진 처리 중 오류가 발생했습니다: $e')),
+        );
+      }
+    }
+
+    Future<void> _showSaveDialog(String recognizedText) async {
+    final quoteController = TextEditingController(text: recognizedText);
+    final bookController = TextEditingController();
+    final authorController = TextEditingController();
+
+    String selectedCategory = '소설';
+
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              backgroundColor: AppColors.ivory,
+              title: const Text(
+                '문장 저장',
+                style: TextStyle(fontFamily: 'Pretendard'),
+              ),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(
+                      controller: quoteController,
+                      maxLines: 6,
+                      decoration: const InputDecoration(
+                        labelText: '인식된 문장',
+                        alignLabelWithHint: true,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: bookController,
+                      decoration: const InputDecoration(
+                        labelText: '책 제목',
+                      ),
+                    ),
+                    TextField(
+                      controller: authorController,
+                      decoration: const InputDecoration(
+                        labelText: '작가',
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      value: selectedCategory,
+                      decoration: const InputDecoration(
+                        labelText: '카테고리',
+                      ),
+                      items: ['소설', '에세이', '인문', '시'].map((category) {
+                        return DropdownMenuItem(
+                          value: category,
+                          child: Text(category),
+                        );
+                      }).toList(),
+                      onChanged: (value) {
+                        if (value != null) {
+                          setDialogState(() {
+                            selectedCategory = value;
+                          });
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: const Text('취소'),
+                ),
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(dialogContext, true);
+                  },
+                  child: const Text('저장'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    if (result == true) {
+      if (quoteController.text.trim().isEmpty) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('문장을 입력해 주세요.')),
+          );
+        }
+      } else {
+        try {
+          await _quoteService.addQuote(
+            quote: quoteController.text.trim(),
+            bookTitle: bookController.text.trim(),
+            author: authorController.text.trim(),
+            category: selectedCategory,
+          );
+
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('문장이 저장되었습니다.')),
+            );
+          }
+        } catch (e) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('문장 저장에 실패했습니다: $e')),
+            );
+          }
+        }
+      }
+    }
+
+    quoteController.dispose();
+    bookController.dispose();
+    authorController.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -11,7 +206,7 @@ class CaptureBody extends StatelessWidget {
       children: [
         // 배경 별 장식
         Positioned(
-          right: -10,
+          right: 5,
           bottom: 0,
           child: Opacity(
             opacity: 0.35,
@@ -28,7 +223,7 @@ class CaptureBody extends StatelessWidget {
             width: double.infinity,
             child: Column(
               children: [
-                const SizedBox(height: 42),
+                const SizedBox(height: 20),
 
                 // 제목
                 Text(
@@ -101,7 +296,7 @@ class CaptureBody extends StatelessWidget {
                             height: 50,
                             child: ElevatedButton(
                               onPressed: () {
-                                // 다음 단계에서 카메라 기능 연결
+                                _pickAndRecognize(ImageSource.camera);
                               },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.green,
@@ -140,7 +335,7 @@ class CaptureBody extends StatelessWidget {
                         child: Center(
                           child: TextButton(
                             onPressed: () {
-                              // 다음 단계에서 앨범 기능 연결
+                              _pickAndRecognize(ImageSource.gallery);
                             },
                             child: Text(
                               '앨범에서 사진 가져오기',
