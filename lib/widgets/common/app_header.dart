@@ -1,15 +1,16 @@
+
 import 'package:flutter/material.dart';
 
 import '../../constants/app_colors.dart';
 
 class AppHeader extends StatelessWidget {
   final String title;
-  final VoidCallback? onProfileTap;
+  final VoidCallback? onNotificationTap;
 
   const AppHeader({
     super.key,
     required this.title,
-    this.onProfileTap,
+    this.onNotificationTap,
   });
 
   @override
@@ -32,9 +33,9 @@ class AppHeader extends StatelessWidget {
             ),
           ),
           GestureDetector(
-            onTap: onProfileTap,
+            onTap: onNotificationTap,
             child: const Icon(
-              Icons.person_outline,
+              Icons.notifications_none,
               size: 28,
               color: AppColors.text,
             ),

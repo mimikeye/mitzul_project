@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+
 import 'constants/app_colors.dart';
 import 'screens/splash_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'services/google_auth_service.dart';
+import 'services/notification_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,6 +15,9 @@ void main() async {
   );
 
   await GoogleAuthService().initialize();
+
+  // 로컬 알림 초기화
+  await NotificationService.initialize();
 
   runApp(const MitzulApp());
 }
@@ -34,7 +39,7 @@ class MitzulApp extends StatelessWidget {
           surface: AppColors.ivory,
         ),
       ),
-      home: const SplashScreen()
+      home: const SplashScreen(),
     );
   }
 }

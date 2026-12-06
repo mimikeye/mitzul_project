@@ -9,6 +9,7 @@ import '../widgets/collect/collect_body.dart';
 import '../widgets/my/my_body.dart';
 import '../widgets/capture/capture_body.dart';
 import 'login_screen.dart';
+import 'notification_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -65,10 +66,13 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             AppHeader(
               title: _titles[_currentIndex],
-              onProfileTap: () {
-                setState(() {
-                  _currentIndex = 3;
-                });
+              onNotificationTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const NotificationScreen(),
+                  ),
+                );
               },
             ),
             Expanded(
