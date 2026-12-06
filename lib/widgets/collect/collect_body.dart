@@ -206,7 +206,7 @@ class _CollectBodyState extends State<CollectBody> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 28),
+            const SizedBox(height: 12),
 
             Text(
               '나의 밑줄 기록',

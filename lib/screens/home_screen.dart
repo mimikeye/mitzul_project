@@ -7,6 +7,7 @@ import '../widgets/common/bottom_navigation.dart';
 import '../widgets/home/home_body.dart';
 import '../widgets/collect/collect_body.dart';
 import '../widgets/my/my_body.dart';
+import '../widgets/capture/capture_body.dart';
 import 'login_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -45,7 +46,7 @@ class _HomeScreenState extends State<HomeScreen> {
       case 0:
         return const HomeBody();
       case 1:
-        return const Center(child: Text('문장 수집 화면'));
+        return const CaptureBody();
       case 2:
         return const CollectBody();
       case 3:
