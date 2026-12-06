@@ -49,88 +49,26 @@ class _CollectBodyState extends State<CollectBody> {
   }
 
     // 문장 수정
+  
   Future<void> _editQuote(Map<String, dynamic> quote) async {
-    final quoteController = TextEditingController(text: quote['quote']);
-    final bookController = TextEditingController(text: quote['bookTitle']);
-    final authorController = TextEditingController(text: quote['author']);
-    final categoryController = TextEditingController(text: quote['category']);
-
     final result = await showDialog<Map<String, String>>(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          backgroundColor: AppColors.ivory,
-          title: const Text(
-            '문장 수정',
-            style: TextStyle(fontFamily: 'Pretendard'),
-          ),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: quoteController,
-                  maxLines: 5,
-                  decoration: const InputDecoration(
-                    labelText: '문장',
-                  ),
-                ),
-                TextField(
-                  controller: bookController,
-                  decoration: const InputDecoration(
-                    labelText: '책 제목',
-                  ),
-                ),
-                TextField(
-                  controller: authorController,
-                  decoration: const InputDecoration(
-                    labelText: '작가',
-                  ),
-                ),
-                TextField(
-                  controller: categoryController,
-                  decoration: const InputDecoration(
-                    labelText: '카테고리',
-                  ),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('취소'),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context, {
-                  'quote': quoteController.text,
-                  'bookTitle': bookController.text,
-                  'author': authorController.text,
-                  'category': categoryController.text,
-                });
-              },
-              child: const Text('완료'),
-            ),
-          ],
-        );
-      },
+      builder: (context) => _EditQuoteDialog(quote: quote),
     );
 
-    quoteController.dispose();
-    bookController.dispose();
-    authorController.dispose();
-    categoryController.dispose();
+    if (result == null || !mounted) return;
 
-    if (result != null) {
-      setState(() {
-        quote['quote'] = result['quote'];
-        quote['bookTitle'] = result['bookTitle'];
-        quote['author'] = result['author'];
-        quote['category'] = result['category'];
-      });
-    }
+    await _quoteService.updateQuote(
+      quoteId: quote['id'],
+      data: {
+        'quote': result['quote'],
+        'bookTitle': result['bookTitle'],
+        'author': result['author'],
+        'category': result['category'],
+      },
+    );
   }
+
 
   // 문장 삭제
   Future<void> _deleteQuote(Map<String, dynamic> quote) async {
@@ -159,10 +97,8 @@ class _CollectBodyState extends State<CollectBody> {
       ),
     );
 
-    if (confirmed == true) {
-      setState(() {
-        _quotes.remove(quote);
-      });
+    if (confirmed == true && mounted) {
+      await _quoteService.deleteQuote(quote['id']);
     }
   }
 
@@ -373,10 +309,11 @@ class _CollectBodyState extends State<CollectBody> {
                   author: quote['author'],
                   date: quote['date'],
                   isBookmarked: quote['isBookmarked'],
-                  onBookmarkTap: () {
-                    setState(() {
-                      quote['isBookmarked'] = !quote['isBookmarked'];
-                    });
+                  onBookmarkTap: () async {
+                    await _quoteService.toggleBookmark(
+                      quoteId: quote['id'],
+                      isBookmarked: quote['isBookmarked'],
+                    );
                   },
                   onEditTap: () {
                     _editQuote(quote);
@@ -410,3 +347,111 @@ class _CollectBodyState extends State<CollectBody> {
     );
   }
 }
+
+
+class _EditQuoteDialog extends StatefulWidget {
+  final Map<String, dynamic> quote;
+
+  const _EditQuoteDialog({
+    required this.quote,
+  });
+
+  @override
+  State<_EditQuoteDialog> createState() => _EditQuoteDialogState();
+}
+
+class _EditQuoteDialogState extends State<_EditQuoteDialog> {
+  late final TextEditingController quoteController;
+  late final TextEditingController bookController;
+  late final TextEditingController authorController;
+  late final TextEditingController categoryController;
+
+  @override
+  void initState() {
+    super.initState();
+
+    quoteController =
+        TextEditingController(text: widget.quote['quote']);
+    bookController =
+        TextEditingController(text: widget.quote['bookTitle']);
+    authorController =
+        TextEditingController(text: widget.quote['author']);
+    categoryController =
+        TextEditingController(text: widget.quote['category']);
+  }
+
+  @override
+  void dispose() {
+    quoteController.dispose();
+    bookController.dispose();
+    authorController.dispose();
+    categoryController.dispose();
+
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: AppColors.ivory,
+      title: const Text(
+        '문장 수정',
+        style: TextStyle(fontFamily: 'Pretendard'),
+      ),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: quoteController,
+              maxLines: 5,
+              decoration: const InputDecoration(
+                labelText: '문장',
+              ),
+            ),
+            TextField(
+              controller: bookController,
+              decoration: const InputDecoration(
+                labelText: '책 제목',
+              ),
+            ),
+            TextField(
+              controller: authorController,
+              decoration: const InputDecoration(
+                labelText: '작가',
+              ),
+            ),
+            TextField(
+              controller: categoryController,
+              decoration: const InputDecoration(
+                labelText: '카테고리',
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () {
+            Navigator.pop(context);
+          },
+          child: const Text('취소'),
+        ),
+        TextButton(
+          onPressed: () {
+            FocusScope.of(context).unfocus();
+
+            Navigator.pop(context, {
+              'quote': quoteController.text,
+              'bookTitle': bookController.text,
+              'author': authorController.text,
+              'category': categoryController.text,
+            });
+          },
+          child: const Text('완료'),
+        ),
+      ],
+    );
+  }
+}
+

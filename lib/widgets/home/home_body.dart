@@ -1,16 +1,107 @@
+
+import 'dart:async';
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../../constants/app_colors.dart';
+import '../../services/quote_service.dart';
+import '../../services/auth_service.dart';
+import '../../services/user_service.dart';
 
-class HomeBody extends StatelessWidget {
+class HomeBody extends StatefulWidget {
   const HomeBody({super.key});
 
-  static const String _greetingName = '세영님';
-  static const String _quote =
-      '“어떤 문장은 우리가 아직 가보지 못한 계절의 냄새를 미리 데려다 놓는다. 페이지의 모서리를 접어두는 일은, 그 계절을 잊지 않겠다는 조용한 약속이다.”';
-  static const String _author = '윤서연';
-  static const String _bookTitle = '아침의 문장들';
-  static const String _page = 'p.84';
+  @override
+  State<HomeBody> createState() => _HomeBodyState();
+}
+
+class _HomeBodyState extends State<HomeBody> {
+  String _userName = '사용자';
+
+  final QuoteService _quoteService = QuoteService();
+  final AuthService _authService = AuthService();
+  final UserService _userService = UserService();
+
+  StreamSubscription? _quotesSubscription;
+
+  Map<String, dynamic>? _randomQuote;
+  String? _randomQuoteId;
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _loadUserName();
+    _listenToQuotes();
+  }
+
+  // 로그인한 사용자 이름 불러오기
+  Future<void> _loadUserName() async {
+    final user = _authService.currentUser;
+
+    if (user == null) return;
+
+    try {
+      final userDoc = await _userService.getUser(user.uid);
+
+      if (!mounted) return;
+
+      if (userDoc.exists) {
+        final name = userDoc.data()?['name']?.toString().trim();
+
+        setState(() {
+          _userName = (name != null && name.isNotEmpty)
+              ? name
+              : '사용자';
+        });
+      }
+    } catch (e) {
+      debugPrint('사용자 이름 불러오기 실패: $e');
+    }
+  }
+
+  // 수집한 문장 불러오기
+  void _listenToQuotes() {
+    _quotesSubscription =
+        _quoteService.getQuotesStream().listen((snapshot) {
+      if (!mounted) return;
+
+      setState(() {
+        if (snapshot.docs.isEmpty) {
+          _randomQuote = null;
+          _randomQuoteId = null;
+        } else {
+          // 기존에 선택한 문장이 아직 존재하는지 확인
+          final existingQuote = snapshot.docs.where(
+            (doc) => doc.id == _randomQuoteId,
+          );
+
+          if (existingQuote.isNotEmpty) {
+            _randomQuote = existingQuote.first.data();
+          } else {
+            // 처음 로드하거나 기존 문장이 삭제된 경우 랜덤 선택
+            final random = Random();
+            final selectedDoc = snapshot.docs[
+              random.nextInt(snapshot.docs.length)
+            ];
+
+            _randomQuote = selectedDoc.data();
+            _randomQuoteId = selectedDoc.id;
+          }
+        }
+
+        _isLoading = false;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _quotesSubscription?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +151,7 @@ class HomeBody extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Text(
-              '안녕하세요, $_greetingName',
+              '안녕하세요, $_userName님',
               style: const TextStyle(
                 fontFamily: 'Pretendard',
                 fontSize: 22,
@@ -106,16 +197,28 @@ class HomeBody extends StatelessWidget {
                   top: cardHeight * 0.25,
                   height: cardHeight * 0.40,
                   child: Center(
-                    child: Text(
-                      _quote,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontFamily: 'Pretendard',
-                        fontSize: 19,
-                        height: 1.8,
-                        color: AppColors.text,
-                      ),
-                    ),
+                    child: _isLoading
+                        ? const CircularProgressIndicator()
+                        : _randomQuote == null
+                            ? const Text(
+                                '아직 수집한 문장이 없어요.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontFamily: 'Pretendard',
+                                  fontSize: 15,
+                                  color: AppColors.subText,
+                                ),
+                              )
+                            : Text(
+                                '“${_randomQuote!['quote'] ?? ''}”',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontFamily: 'Pretendard',
+                                  fontSize: 19,
+                                  height: 1.8,
+                                  color: AppColors.text,
+                                ),
+                              ),
                   ),
                 ),
 
@@ -125,7 +228,9 @@ class HomeBody extends StatelessWidget {
                   right: cardWidth * 0.10 + 24,
                   top: cardHeight * 0.795,
                   child: Text(
-                    '$_author · 「$_bookTitle」',
+                    _randomQuote == null
+                        ? ''
+                        : '${_randomQuote!['author'] ?? ''} · 「${_randomQuote!['bookTitle'] ?? ''}」',
                     style: const TextStyle(
                       fontFamily: 'Pretendard',
                       fontSize: 13,
@@ -140,7 +245,9 @@ class HomeBody extends StatelessWidget {
                   right: cardWidth * 0.10 + 24,
                   top: cardHeight * 0.83,
                   child: Text(
-                    _page,
+                    _randomQuote?['page'] == null
+                        ? ''
+                        : 'p.${_randomQuote!['page']}',
                     style: const TextStyle(
                       fontFamily: 'Pretendard',
                       fontSize: 11,
@@ -151,7 +258,6 @@ class HomeBody extends StatelessWidget {
               ],
             ),
           ),
-
 
           // 문장 스캔 버튼
           Padding(

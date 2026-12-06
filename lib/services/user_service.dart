@@ -15,6 +15,7 @@ class UserService {
       'uid': uid,
       'name': name.trim(),
       'email': email.trim(),
+      'bio': '',
       'createdAt': FieldValue.serverTimestamp(),
     });
   }
@@ -24,5 +25,31 @@ class UserService {
     String uid,
   ) async {
     return await _firestore.collection('users').doc(uid).get();
+  }
+
+  // 프로필 소개 문구 수정
+  Future<void> updateBio({
+    required String uid,
+    required String bio,
+  }) async {
+    await _firestore.collection('users').doc(uid).set({
+      'bio': bio.trim(),
+    }, SetOptions(merge: true));
+  }
+
+  // 프로필 사진 URL 저장
+  Future<void> updateProfileImageUrl({
+    required String uid,
+    required String imageUrl,
+  }) async {
+    await FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .set(
+      {
+        'profileImageUrl': imageUrl,
+      },
+      SetOptions(merge: true),
+    );
   }
 }

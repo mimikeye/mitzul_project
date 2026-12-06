@@ -70,95 +70,89 @@ class PhraseCard extends StatelessWidget {
                     ),
                   ),
 
-                  PopupMenuButton<String>(
-                    icon: Icon(
-                      Icons.more_horiz,
-                      size: 24,
-                      color: AppColors.text,
-                    ),
-                    color: Colors.white,
-                    elevation: 4,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    onSelected: (value) {
-                      switch (value) {
-                        case 'bookmark':
-                          onBookmarkTap();
-                          break;
-                        case 'edit':
-                          onEditTap();
-                          break;
-                        case 'delete':
-                          onDeleteTap();
-                          break;
-                      }
-                    },
-                    itemBuilder: (context) => [
-                      PopupMenuItem(
-                        value: 'bookmark',
-                        child: Row(
-                          children: [
-                            Icon(
-                              isBookmarked
-                                  ? Icons.bookmark_remove_outlined
-                                  : Icons.bookmark_border,
-                              size: 18,
-                              color: AppColors.text,
-                            ),
-                            const SizedBox(width: 10),
-                            Text(
-                              isBookmarked ? '저장 취소' : '저장하기',
-                              style: const TextStyle(
-                                fontFamily: 'Pretendard',
-                                fontSize: 13,
-                                color: AppColors.text,
-                              ),
-                            ),
-                          ],
+                  
+                  Row(
+                    children: [
+                      // 북마크 버튼
+                      IconButton(
+                        onPressed: onBookmarkTap,
+                        icon: Icon(
+                          isBookmarked ? Icons.bookmark : Icons.bookmark_border,
+                          size: 22,
+                          color: AppColors.text,
                         ),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
                       ),
-                      const PopupMenuItem(
-                        value: 'edit',
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.edit_outlined,
-                              size: 18,
-                              color: AppColors.text,
-                            ),
-                            SizedBox(width: 10),
-                            Text(
-                              '수정하기',
-                              style: TextStyle(
-                                fontFamily: 'Pretendard',
-                                fontSize: 13,
-                                color: AppColors.text,
-                              ),
-                            ),
-                          ],
+
+                      const SizedBox(width: 2),
+
+                      // 더보기 메뉴
+                      PopupMenuButton<String>(
+                        icon: Icon(
+                          Icons.more_vert,
+                          size: 24,
+                          color: AppColors.text,
                         ),
-                      ),
-                      const PopupMenuItem(
-                        value: 'delete',
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.delete_outline,
-                              size: 18,
-                              color: AppColors.text,
-                            ),
-                            SizedBox(width: 10),
-                            Text(
-                              '삭제하기',
-                              style: TextStyle(
-                                fontFamily: 'Pretendard',
-                                fontSize: 13,
-                                color: AppColors.text,
-                              ),
-                            ),
-                          ],
+                        color: Colors.white,
+                        elevation: 4,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
                         ),
+                        onSelected: (value) {
+                          switch (value) {
+                            case 'edit':
+                              onEditTap();
+                              break;
+                            case 'delete':
+                              onDeleteTap();
+                              break;
+                          }
+                        },
+                        itemBuilder: (context) => [
+                          const PopupMenuItem(
+                            value: 'edit',
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.edit_outlined,
+                                  size: 18,
+                                  color: AppColors.text,
+                                ),
+                                SizedBox(width: 10),
+                                Text(
+                                  '수정하기',
+                                  style: TextStyle(
+                                    fontFamily: 'Pretendard',
+                                    fontSize: 13,
+                                    color: AppColors.text,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const PopupMenuItem(
+                            value: 'delete',
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.delete_outline,
+                                  size: 18,
+                                  color: Color(0xFFCC7777),
+                                ),
+                                SizedBox(width: 10),
+                                Text(
+                                  '삭제하기',
+                                  style: TextStyle(
+                                    fontFamily: 'Pretendard',
+                                    fontSize: 13,
+                                    color: Color(0xFFCC7777),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
