@@ -82,7 +82,6 @@ class _SignupScreenState extends State<SignupScreen> {
     super.dispose();
   }
 
-  
   Future<void> _goToNextStep() async {
     if (_currentStep == 0) {
       FocusScope.of(context).unfocus();
@@ -90,6 +89,7 @@ class _SignupScreenState extends State<SignupScreen> {
       setState(() {
         _currentStep = 1;
       });
+
       return;
     }
 
@@ -126,7 +126,6 @@ class _SignupScreenState extends State<SignupScreen> {
       if (!mounted) return;
 
       Navigator.pop(context);
-
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
 
@@ -152,7 +151,6 @@ class _SignupScreenState extends State<SignupScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message)),
       );
-
     } catch (e, stackTrace) {
       debugPrint('회원가입 오류: $e');
       debugPrint('오류 상세: $stackTrace');
@@ -173,7 +171,6 @@ class _SignupScreenState extends State<SignupScreen> {
     }
   }
 
-
   void _goToPreviousStep() {
     FocusScope.of(context).unfocus();
 
@@ -190,6 +187,10 @@ class _SignupScreenState extends State<SignupScreen> {
   Widget build(BuildContext context) {
     final double scale =
         MediaQuery.of(context).size.width / 390;
+
+    // 키보드가 열려 있는지 확인
+    final bool isKeyboardVisible =
+        MediaQuery.of(context).viewInsets.bottom > 0;
 
     final bool isButtonEnabled = _currentStep == 0
         ? _isFirstStepValid
@@ -233,139 +234,169 @@ class _SignupScreenState extends State<SignupScreen> {
 
             // 화면 내용
             Expanded(
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 30 * scale,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(height: 50 * scale),
-
-                    // 제목
-                    Text(
-                      _currentStep == 0
-                          ? '정보를\n입력해주세요'
-                          : '비밀번호를\n만들어주세요',
-                      style: TextStyle(
-                        color: AppColors.text,
-                        fontSize: 27.21 * scale,
-                        height: 1.35,
-                        fontWeight: FontWeight.w700,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
                       ),
-                    ),
-
-                    SizedBox(height: 30 * scale),
-
-                    // 첫 번째 단계
-                    if (_currentStep == 0) ...[
-                      _buildTextField(
-                        controller: _nameController,
-                        focusNode: _nameFocus,
-                        hintText: '이름',
-                        scale: scale,
-                      ),
-                      SizedBox(height: 16 * scale),
-                      _buildTextField(
-                        controller: _emailController,
-                        focusNode: _emailFocus,
-                        hintText: '이메일',
-                        scale: scale,
-                      ),
-                    ],
-
-                    // 두 번째 단계
-                    if (_currentStep == 1) ...[
-                      _buildTextField(
-                        controller: _passwordController,
-                        focusNode: _passwordFocus,
-                        hintText: '비밀번호',
-                        isPassword: true,
-                        isObscured: !_showPassword,
-                        onTogglePassword: () {
-                          setState(() {
-                            _showPassword = !_showPassword;
-                          });
-                        },
-                        scale: scale,
-                      ),
-                      SizedBox(height: 16 * scale),
-                      _buildTextField(
-                        controller: _confirmPasswordController,
-                        focusNode: _confirmPasswordFocus,
-                        hintText: '비밀번호 확인',
-                        isPassword: true,
-                        isObscured: !_showConfirmPassword,
-                        onTogglePassword: () {
-                          setState(() {
-                            _showConfirmPassword =
-                                !_showConfirmPassword;
-                          });
-                        },
-                        scale: scale,
-                      ),
-
-                      if (_confirmPasswordController.text.isNotEmpty &&
-                          _passwordController.text !=
-                              _confirmPasswordController.text) ...[
-                        SizedBox(height: 7 * scale),
-                        Padding(
-                          padding: EdgeInsets.only(left: 17 * scale),
-                          child: Text(
-                            '비밀번호가 일치하지 않습니다.',
-                            style: TextStyle(
-                              color: const Color(0xFF905B58),
-                              fontSize: 12 * scale,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 30 * scale,
                         ),
-                      ],
-                    ],
+                        child: IntrinsicHeight(
+                          child: Column(
+                            crossAxisAlignment:
+                                CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(height: 50 * scale),
 
-                    const Spacer(),
-
-                    // 다음 / 확인 버튼
-                    SizedBox(
-                      width: double.infinity,
-                      height: 59 * scale,
-                      child: ElevatedButton(
-                        onPressed: isButtonEnabled && !_isLoading
-                            ? _goToNextStep
-                            : null,
-                        style: ElevatedButton.styleFrom(
-                          elevation: 0,
-                          backgroundColor: AppColors.green,
-                          disabledBackgroundColor:
-                              AppColors.disabled,
-                          foregroundColor: AppColors.text,
-                          disabledForegroundColor:
-                              AppColors.text,
-                          shape: const StadiumBorder(),
-                          padding: EdgeInsets.zero,
-                        ),
-                        child: _isLoading
-                            ? SizedBox(
-                                width: 22 * scale,
-                                height: 22 * scale,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                  color: AppColors.text,
-                                ),
-                              )
-                            : Text(
-                                _currentStep == 0 ? '다음' : '확인',
+                              // 제목
+                              Text(
+                                _currentStep == 0
+                                    ? '정보를\n입력해주세요'
+                                    : '비밀번호를\n만들어주세요',
                                 style: TextStyle(
-                                  fontSize: 16 * scale,
-                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.text,
+                                  fontSize: 27.21 * scale,
+                                  height: 1.35,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
+
+                              SizedBox(height: 30 * scale),
+
+                              // 첫 번째 단계
+                              if (_currentStep == 0) ...[
+                                _buildTextField(
+                                  controller: _nameController,
+                                  focusNode: _nameFocus,
+                                  hintText: '이름',
+                                  scale: scale,
+                                ),
+                                SizedBox(height: 16 * scale),
+                                _buildTextField(
+                                  controller: _emailController,
+                                  focusNode: _emailFocus,
+                                  hintText: '이메일',
+                                  scale: scale,
+                                ),
+                              ],
+
+                              // 두 번째 단계
+                              if (_currentStep == 1) ...[
+                                _buildTextField(
+                                  controller: _passwordController,
+                                  focusNode: _passwordFocus,
+                                  hintText: '비밀번호',
+                                  isPassword: true,
+                                  isObscured: !_showPassword,
+                                  onTogglePassword: () {
+                                    setState(() {
+                                      _showPassword =
+                                          !_showPassword;
+                                    });
+                                  },
+                                  scale: scale,
+                                ),
+                                SizedBox(height: 16 * scale),
+                                _buildTextField(
+                                  controller:
+                                      _confirmPasswordController,
+                                  focusNode: _confirmPasswordFocus,
+                                  hintText: '비밀번호 확인',
+                                  isPassword: true,
+                                  isObscured:
+                                      !_showConfirmPassword,
+                                  onTogglePassword: () {
+                                    setState(() {
+                                      _showConfirmPassword =
+                                          !_showConfirmPassword;
+                                    });
+                                  },
+                                  scale: scale,
+                                ),
+
+                                if (_confirmPasswordController
+                                        .text.isNotEmpty &&
+                                    _passwordController.text !=
+                                        _confirmPasswordController
+                                            .text) ...[
+                                  SizedBox(height: 7 * scale),
+                                  Padding(
+                                    padding: EdgeInsets.only(
+                                      left: 17 * scale,
+                                    ),
+                                    child: Text(
+                                      '비밀번호가 일치하지 않습니다.',
+                                      style: TextStyle(
+                                        color:
+                                            const Color(0xFF905B58),
+                                        fontSize: 12 * scale,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+
+                              const Spacer(),
+
+                              // 다음 / 확인 버튼
+                              SizedBox(
+                                width: double.infinity,
+                                height: 59 * scale,
+                                child: ElevatedButton(
+                                  onPressed:
+                                      isButtonEnabled && !_isLoading
+                                          ? _goToNextStep
+                                          : null,
+                                  style: ElevatedButton.styleFrom(
+                                    elevation: 0,
+                                    backgroundColor: AppColors.green,
+                                    disabledBackgroundColor:
+                                        AppColors.disabled,
+                                    foregroundColor: AppColors.text,
+                                    disabledForegroundColor:
+                                        AppColors.text,
+                                    shape: const StadiumBorder(),
+                                    padding: EdgeInsets.zero,
+                                  ),
+                                  child: _isLoading
+                                      ? SizedBox(
+                                          width: 22 * scale,
+                                          height: 22 * scale,
+                                          child:
+                                              CircularProgressIndicator(
+                                            strokeWidth: 2.5,
+                                            color: AppColors.text,
+                                          ),
+                                        )
+                                      : Text(
+                                          _currentStep == 0
+                                              ? '다음'
+                                              : '확인',
+                                          style: TextStyle(
+                                            fontSize: 16 * scale,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                ),
+                              ),
+
+                              // 키보드가 열리면 하단 여백 축소
+                              SizedBox(
+                                height: (isKeyboardVisible ? 32 : 153) *
+                                    scale,
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
-
-                    SizedBox(height: 153 * scale),
-                  ],
-                ),
+                  );
+                },
               ),
             ),
           ],

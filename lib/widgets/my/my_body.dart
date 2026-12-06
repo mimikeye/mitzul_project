@@ -10,6 +10,8 @@ import 'package:image_picker/image_picker.dart';
 import '../../constants/app_colors.dart';
 import '../../services/quote_service.dart';
 import '../../services/user_service.dart';
+import '../../screens/notification_settings_screen.dart';
+import '../../screens/support_screen.dart';
 
 class MyBody extends StatefulWidget {
   final VoidCallback onLogout;
@@ -714,12 +716,26 @@ class _MyBodyState extends State<MyBody> {
                   // 기타 메뉴
                   _buildMenuItem(
                     '알림 설정',
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const NotificationSettingsScreen(),
+                        ),
+                      );
+                    },
                   ),
 
                   _buildMenuItem(
                     '고객지원 및 버전 정보',
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const SupportScreen(),
+                        ),
+                      );
+                    },
                   ),
 
                   const SizedBox(height: 80),

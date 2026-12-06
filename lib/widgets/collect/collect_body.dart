@@ -30,7 +30,8 @@ class _CollectBodyState extends State<CollectBody> {
 
   List<Map<String, dynamic>> _quotes = [];
 
-  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _quotesSubscription;
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>?
+      _quotesSubscription;
 
   List<Map<String, dynamic>> get _filteredQuotes {
     final searchText = _searchController.text.toLowerCase();
@@ -48,8 +49,7 @@ class _CollectBodyState extends State<CollectBody> {
     }).toList();
   }
 
-    // 문장 수정
-  
+  // 문장 수정
   Future<void> _editQuote(Map<String, dynamic> quote) async {
     final result = await showDialog<Map<String, String>>(
       context: context,
@@ -69,31 +69,109 @@ class _CollectBodyState extends State<CollectBody> {
     );
   }
 
-
   // 문장 삭제
   Future<void> _deleteQuote(Map<String, dynamic> quote) async {
     final confirmed = await showDialog<bool>(
       context: context,
+      barrierDismissible: true,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.ivory,
-        title: const Text(
-          '문장 삭제',
-          style: TextStyle(fontFamily: 'Pretendard'),
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
         ),
-        content: const Text(
-          '이 문장을 삭제하시겠어요?',
-          style: TextStyle(fontFamily: 'Pretendard'),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 32),
+        contentPadding: const EdgeInsets.fromLTRB(24, 28, 24, 12),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 54,
+              height: 54,
+              decoration: BoxDecoration(
+                color: const Color(0xFFE9E2D7),
+                borderRadius: BorderRadius.circular(30),
+              ),
+              child: const Icon(
+                Icons.delete_outline_rounded,
+                size: 26,
+                color: Color(0xFF94766B),
+              ),
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              '이 문장을 삭제할까요?',
+              style: TextStyle(
+                fontFamily: 'Pretendard',
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
+                color: AppColors.text,
+              ),
+            ),
+            const SizedBox(height: 10),
+            const Text(
+              '삭제한 문장은 다시 복구할 수 없어요.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: 'Pretendard',
+                fontSize: 13,
+                color: AppColors.subText,
+              ),
+            ),
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    height: 46,
+                    child: TextButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      style: TextButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Text(
+                        '취소',
+                        style: TextStyle(
+                          fontFamily: 'Pretendard',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.text,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: SizedBox(
+                    height: 46,
+                    child: TextButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      style: TextButton.styleFrom(
+                        backgroundColor: const Color(0xFF94766B),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Text(
+                        '삭제하기',
+                        style: TextStyle(
+                          fontFamily: 'Pretendard',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('취소'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('삭제'),
-          ),
-        ],
       ),
     );
 
@@ -255,8 +333,7 @@ class _CollectBodyState extends State<CollectBody> {
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: _categories.length,
-                separatorBuilder: (_, __) =>
-                    const SizedBox(width: 8),
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
                 itemBuilder: (context, index) {
                   final category = _categories[index];
                   final isSelected = _selectedCategory == category;
@@ -348,7 +425,6 @@ class _CollectBodyState extends State<CollectBody> {
   }
 }
 
-
 class _EditQuoteDialog extends StatefulWidget {
   final Map<String, dynamic> quote;
 
@@ -394,64 +470,189 @@ class _EditQuoteDialogState extends State<_EditQuoteDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       backgroundColor: AppColors.ivory,
-      title: const Text(
-        '문장 수정',
-        style: TextStyle(fontFamily: 'Pretendard'),
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
       ),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+      titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+      contentPadding: const EdgeInsets.fromLTRB(24, 12, 24, 8),
+      actionsPadding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+
+      title: const Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '문장 수정',
+            style: TextStyle(
+              fontFamily: 'Pretendard',
+              fontSize: 19,
+              fontWeight: FontWeight.w700,
+              color: AppColors.text,
+            ),
+          ),
+          SizedBox(height: 8),
+          Text(
+            '기록한 문장을 원하는 내용으로 수정해 보세요.',
+            style: TextStyle(
+              fontFamily: 'Pretendard',
+              fontSize: 12,
+              fontWeight: FontWeight.normal,
+              color: AppColors.subText,
+            ),
+          ),
+        ],
+      ),
+
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TextField(
+            _buildEditField(
+              label: '문장',
               controller: quoteController,
-              maxLines: 5,
-              decoration: const InputDecoration(
-                labelText: '문장',
-              ),
+              maxLines: 4,
             ),
-            TextField(
+            const SizedBox(height: 16),
+            _buildEditField(
+              label: '책 제목',
               controller: bookController,
-              decoration: const InputDecoration(
-                labelText: '책 제목',
-              ),
             ),
-            TextField(
+            const SizedBox(height: 16),
+            _buildEditField(
+              label: '작가',
               controller: authorController,
-              decoration: const InputDecoration(
-                labelText: '작가',
-              ),
             ),
-            TextField(
+            const SizedBox(height: 16),
+            _buildEditField(
+              label: '카테고리',
               controller: categoryController,
-              decoration: const InputDecoration(
-                labelText: '카테고리',
-              ),
             ),
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () {
-            Navigator.pop(context);
-          },
-          child: const Text('취소'),
-        ),
-        TextButton(
-          onPressed: () {
-            FocusScope.of(context).unfocus();
 
-            Navigator.pop(context, {
-              'quote': quoteController.text,
-              'bookTitle': bookController.text,
-              'author': authorController.text,
-              'category': categoryController.text,
-            });
-          },
-          child: const Text('완료'),
+      actions: [
+        Row(
+          children: [
+            Expanded(
+              child: SizedBox(
+                height: 46,
+                child: TextButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  style: TextButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Text(
+                    '취소',
+                    style: TextStyle(
+                      fontFamily: 'Pretendard',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.text,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: SizedBox(
+                height: 46,
+                child: TextButton(
+                  onPressed: () {
+                    FocusScope.of(context).unfocus();
+
+                    Navigator.pop(context, {
+                      'quote': quoteController.text,
+                      'bookTitle': bookController.text,
+                      'author': authorController.text,
+                      'category': categoryController.text,
+                    });
+                  },
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.green,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Text(
+                    '수정 완료',
+                    style: TextStyle(
+                      fontFamily: 'Pretendard',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // 수정 입력 필드 공통 UI
+  Widget _buildEditField({
+    required String label,
+    required TextEditingController controller,
+    int maxLines = 1,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            fontFamily: 'Pretendard',
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: AppColors.text,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: controller,
+          maxLines: maxLines,
+          style: const TextStyle(
+            fontFamily: 'Pretendard',
+            fontSize: 13,
+            height: 1.6,
+            color: AppColors.text,
+          ),
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 13,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: AppColors.border),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: AppColors.border),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: AppColors.green,
+                width: 1.3,
+              ),
+            ),
+          ),
         ),
       ],
     );
   }
 }
-
